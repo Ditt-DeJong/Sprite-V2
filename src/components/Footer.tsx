@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
+import type { ReactNode } from "react";
 
 const SocialIcon = ({ name, href }: { name: string; href: string }) => {
-  const icons: Record<string, JSX.Element> = {
+  const icons: Record<string, ReactNode> = {
     Instagram: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
         <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
