@@ -3,15 +3,25 @@
 import { motion, Variants } from "motion/react";
 import Image from "next/image";
 
+const hoverTransition = { duration: 0.35, ease: [0.215, 0.61, 0.355, 1] as const };
+const hoverProps = { y: -8, scale: 1.015, transition: hoverTransition };
+const cardStyle = { willChange: "transform" as const };
+
 export default function Bento() {
   const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i: number) => ({
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: [0.215, 0.61, 0.355, 1] as const },
-    },
+      transition: {
+        delay: i * 0.08,
+        duration: 0.7,
+        ease: [0.215, 0.61, 0.355, 1] as const,
+      },
+    }),
   };
+
+  const vp = { once: true, margin: "-80px" as const };
 
   return (
     <section
@@ -31,17 +41,18 @@ export default function Bento() {
 
         {/* Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px] md:auto-rows-[300px]">
-          
+
           {/* Card 1: Ingredients (Col Span 2) */}
           <motion.div
+            custom={0}
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -8, scale: 1.01 }}
+            viewport={vp}
+            whileHover={hoverProps}
             className="md:col-span-2 bg-brand-lime rounded-3xl p-8 md:p-12 flex flex-col justify-between shadow-[0_15px_30px_rgba(0,204,68,0.1)] relative overflow-hidden group cursor-pointer"
+            style={cardStyle}
           >
-            {/* Ambient bubble elements */}
             <div className="absolute right-0 top-0 w-64 h-64 bg-brand-white/10 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-700" />
             <div>
               <span className="text-xs font-extrabold uppercase tracking-widest text-brand-dark/50">
@@ -56,14 +67,16 @@ export default function Bento() {
             </p>
           </motion.div>
 
-          {/* Card 2: Occasions (Col Span 1) */}
+          {/* Card 2: Occasions */}
           <motion.div
+            custom={1}
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -8, scale: 1.01 }}
+            viewport={vp}
+            whileHover={hoverProps}
             className="bg-brand-white border border-brand-dark/10 rounded-3xl p-8 flex flex-col justify-between shadow-[0_15px_30px_rgba(0,0,0,0.02)] cursor-pointer group"
+            style={cardStyle}
           >
             <div>
               <span className="text-xs font-extrabold uppercase tracking-widest text-brand-lime">
@@ -78,16 +91,17 @@ export default function Bento() {
             </p>
           </motion.div>
 
-          {/* Card 3: Limited Edition (Row Span 2, Col Span 1) */}
+          {/* Card 3: Limited Edition (Row Span 2) */}
           <motion.div
+            custom={2}
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -8, scale: 1.01 }}
+            viewport={vp}
+            whileHover={hoverProps}
             className="md:row-span-2 bg-brand-dark rounded-3xl relative overflow-hidden shadow-[0_20px_40px_rgba(10,46,26,0.15)] flex flex-col justify-end p-8 md:p-10 cursor-pointer group min-h-[300px]"
+            style={cardStyle}
           >
-            {/* Background Condensation Image */}
             <div className="absolute inset-0 z-0">
               <Image
                 src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=600"
@@ -96,10 +110,8 @@ export default function Bento() {
                 className="object-cover opacity-60 group-hover:scale-105 transition-transform duration-700 ease-out"
                 sizes="(max-width: 768px) 100vw, 33vw"
               />
-              {/* Dark overlay for readability */}
               <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/50 to-transparent z-10" />
             </div>
-
             <div className="relative z-20">
               <span className="text-xs font-extrabold uppercase tracking-widest text-brand-lime">
                 03 / LIMITED EDITION
@@ -113,14 +125,16 @@ export default function Bento() {
             </div>
           </motion.div>
 
-          {/* Card 4: Sustainability (Col Span 1) - aligned next to card 3 */}
+          {/* Card 4: Sustainability */}
           <motion.div
+            custom={3}
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -8, scale: 1.01 }}
+            viewport={vp}
+            whileHover={hoverProps}
             className="bg-brand-lime rounded-3xl p-8 flex flex-col justify-between shadow-[0_15px_30px_rgba(0,204,68,0.1)] cursor-pointer group relative overflow-hidden"
+            style={cardStyle}
           >
             <div className="absolute right-0 top-0 w-32 h-32 bg-brand-white/10 rounded-full blur-2xl pointer-events-none" />
             <div>
@@ -136,14 +150,16 @@ export default function Bento() {
             </p>
           </motion.div>
 
-          {/* Card 5: Global Reach (Col Span 1) */}
+          {/* Card 5: Global Reach */}
           <motion.div
+            custom={4}
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -8, scale: 1.01 }}
+            viewport={vp}
+            whileHover={hoverProps}
             className="bg-brand-white border border-brand-dark/10 rounded-3xl p-8 flex flex-col justify-between shadow-[0_15px_30px_rgba(0,0,0,0.02)] cursor-pointer group"
+            style={cardStyle}
           >
             <div>
               <span className="text-xs font-extrabold uppercase tracking-widest text-brand-lime">

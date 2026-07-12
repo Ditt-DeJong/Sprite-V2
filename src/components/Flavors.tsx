@@ -13,10 +13,104 @@ interface Flavor {
   caffeine: string;
   accentColor: string;
   accentText: string;
-  bgClass: string;
   badge: string;
-  emoji: string;
   highlights: string[];
+}
+
+// Neon silhouette SVG icons per flavor
+function FlavorIcon({ id, color }: { id: string; color: string }) {
+  const style = {
+    filter: `drop-shadow(0 0 18px ${color}) drop-shadow(0 0 40px ${color}80)`,
+  };
+
+  if (id === "original") {
+    // Lemon silhouette
+    return (
+      <svg viewBox="0 0 200 220" className="w-48 md:w-64 h-auto" style={style} aria-hidden>
+        <g fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+          {/* Lemon body */}
+          <path d="M100 30 C55 30 25 65 25 110 C25 155 55 190 100 190 C145 190 175 155 175 110 C175 65 145 30 100 30 Z" />
+          {/* Leaf */}
+          <path d="M100 30 C100 30 95 10 115 5 C120 15 110 28 100 30 Z" />
+          {/* Leaf vein */}
+          <path d="M100 30 C105 20 112 12 115 5" strokeWidth="2" opacity="0.7" />
+          {/* Stem */}
+          <path d="M100 30 L100 22" strokeWidth="3" />
+          {/* Shine */}
+          <path d="M55 70 C60 60 75 55 85 58" strokeWidth="2.5" opacity="0.6" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "zero") {
+    // Lightning bolt / energy silhouette
+    return (
+      <svg viewBox="0 0 200 220" className="w-48 md:w-64 h-auto" style={style} aria-hidden>
+        <g fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+          {/* Main bolt */}
+          <path d="M120 20 L70 110 L105 110 L80 200 L150 90 L112 90 Z" />
+          {/* Inner glow lines */}
+          <path d="M112 45 L88 100 L110 100" strokeWidth="2" opacity="0.5" />
+          {/* Radiate sparks */}
+          <path d="M145 55 L158 45" strokeWidth="2" opacity="0.6" />
+          <path d="M150 80 L165 78" strokeWidth="2" opacity="0.6" />
+          <path d="M55 80 L42 70" strokeWidth="2" opacity="0.6" />
+          <path d="M50 105 L36 106" strokeWidth="2" opacity="0.6" />
+          <path d="M90 165 L80 178" strokeWidth="2" opacity="0.6" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (id === "lemon-plus") {
+    // Citrus / orange slice silhouette
+    return (
+      <svg viewBox="0 0 200 220" className="w-48 md:w-64 h-auto" style={style} aria-hidden>
+        <g fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+          {/* Outer circle */}
+          <circle cx="100" cy="110" r="75" />
+          {/* Inner circle */}
+          <circle cx="100" cy="110" r="52" />
+          {/* Center */}
+          <circle cx="100" cy="110" r="10" />
+          {/* Segments */}
+          <line x1="100" y1="58" x2="100" y2="100" />
+          <line x1="100" y1="120" x2="100" y2="162" />
+          <line x1="55" y1="83" x2="90" y2="103" />
+          <line x1="110" y1="117" x2="145" y2="137" />
+          <line x1="55" y1="137" x2="90" y2="117" />
+          <line x1="110" y1="103" x2="145" y2="83" />
+          {/* Plus sign extra emphasis */}
+          <path d="M88 38 L112 38 M100 26 L100 50" strokeWidth="3" />
+        </g>
+      </svg>
+    );
+  }
+
+  // tropical
+  // Palm tree silhouette
+  return (
+    <svg viewBox="0 0 200 220" className="w-48 md:w-64 h-auto" style={style} aria-hidden>
+      <g fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        {/* Trunk */}
+        <path d="M100 200 C98 170 95 140 100 100 C104 80 110 60 105 40" />
+        {/* Left big leaf */}
+        <path d="M105 40 C80 30 45 45 30 70 C55 65 80 55 105 40 Z" />
+        {/* Right big leaf */}
+        <path d="M105 40 C130 25 165 35 175 65 C152 55 128 50 105 40 Z" />
+        {/* Top leaf */}
+        <path d="M105 40 C100 15 110 -5 125 5 C120 20 112 32 105 40 Z" />
+        {/* Left small leaf */}
+        <path d="M102 60 C75 50 55 65 50 90 C72 80 90 70 102 60 Z" />
+        {/* Right small leaf */}
+        <path d="M108 55 C135 42 158 52 162 78 C142 68 124 62 108 55 Z" />
+        {/* Coconuts */}
+        <circle cx="97" cy="47" r="6" />
+        <circle cx="110" cy="50" r="5" />
+      </g>
+    </svg>
+  );
 }
 
 const flavors: Flavor[] = [
@@ -31,9 +125,7 @@ const flavors: Flavor[] = [
     caffeine: "0mg",
     accentColor: "#00cc44",
     accentText: "#0a2e1a",
-    bgClass: "bg-brand-lime",
     badge: "CLASSIC",
-    emoji: "🍋",
     highlights: ["100% Natural Flavors", "Zero Artificial Colors", "Ice Cold Formula"],
   },
   {
@@ -47,9 +139,7 @@ const flavors: Flavor[] = [
     caffeine: "0mg",
     accentColor: "#e8f8ff",
     accentText: "#0a2e1a",
-    bgClass: "bg-brand-cyan",
     badge: "ZERO SUGAR",
-    emoji: "⚡",
     highlights: ["Zero Calories", "Zero Sugar", "Same Bold Taste"],
   },
   {
@@ -63,9 +153,7 @@ const flavors: Flavor[] = [
     caffeine: "0mg",
     accentColor: "#FFFB00",
     accentText: "#0a2e1a",
-    bgClass: "bg-yellow-300",
     badge: "INTENSE",
-    emoji: "🍊",
     highlights: ["2× Lemon Extract", "Super Citrus Kick", "Bold & Sour"],
   },
   {
@@ -79,17 +167,10 @@ const flavors: Flavor[] = [
     caffeine: "0mg",
     accentColor: "#ff6b35",
     accentText: "#ffffff",
-    bgClass: "bg-orange-400",
     badge: "LIMITED",
-    emoji: "🌴",
     highlights: ["Tropical Fruit Blend", "Limited Edition", "Festival Ready"],
   },
 ];
-
-const tabVariants = {
-  inactive: { opacity: 0.5, y: 0 },
-  active: { opacity: 1, y: 0 },
-};
 
 export default function Flavors() {
   const [active, setActive] = useState(0);
@@ -155,7 +236,6 @@ export default function Flavors() {
               }`}
               style={active === i ? { backgroundColor: current.accentColor } : {}}
             >
-              {f.name}
               {active === i && (
                 <motion.span
                   layoutId="tab-indicator"
@@ -173,37 +253,44 @@ export default function Flavors() {
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.45, ease: [0.215, 0.61, 0.355, 1] }}
+            exit={{ opacity: 0, y: -24 }}
+            transition={{ duration: 0.5, ease: [0.215, 0.61, 0.355, 1] }}
+            style={{ willChange: "transform, opacity" }}
             className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center"
           >
             {/* Left: Visual Card */}
             <div
-              className={`${current.bgClass} rounded-3xl h-72 md:h-[480px] relative overflow-hidden flex items-center justify-center shadow-[0_30px_80px_rgba(0,0,0,0.3)]`}
+              className="rounded-3xl h-72 md:h-[480px] relative overflow-hidden flex items-center justify-center shadow-[0_30px_80px_rgba(0,0,0,0.5)] transition-colors duration-500"
+              style={{
+                backgroundColor: "#0a2e1a",
+                border: `2px solid ${current.accentColor}`,
+                boxShadow: `0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px ${current.accentColor}30, inset 0 0 60px ${current.accentColor}08`,
+              }}
             >
               {/* Badge */}
               <div className="absolute top-6 left-6">
                 <span
                   className="font-sans text-[0.6rem] font-black tracking-[0.3em] uppercase px-3 py-1.5 rounded-full"
                   style={{
-                    backgroundColor: "rgba(0,0,0,0.2)",
-                    color: current.accentText === "#ffffff" ? "#ffffff" : "#0a2e1a",
+                    backgroundColor: `${current.accentColor}20`,
+                    color: current.accentColor,
+                    border: `1px solid ${current.accentColor}50`,
                   }}
                 >
                   {current.badge}
                 </span>
               </div>
 
-              {/* Giant emoji as placeholder visual */}
+              {/* Neon silhouette icon */}
               <motion.div
                 initial={{ scale: 0.7, rotate: -10 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
-                className="text-[10rem] md:text-[14rem] leading-none select-none drop-shadow-2xl"
+                className="select-none"
               >
-                {current.emoji}
+                <FlavorIcon id={current.id} color={current.accentColor} />
               </motion.div>
 
               {/* Noise overlay */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
 
 const WORDS = [
   "CRISP",
@@ -23,7 +23,6 @@ function MarqueeRow({
   direction?: "left" | "right";
   speed?: number;
 }) {
-  const sign = direction === "left" ? "-" : "";
   return (
     <div className="relative flex overflow-hidden w-full select-none">
       {/* Edge fades */}
@@ -38,6 +37,7 @@ function MarqueeRow({
           duration: speed,
           ease: "linear",
         }}
+        style={{ willChange: "transform" }}
       >
         {[...TICKER_ROW, ...TICKER_ROW].map((word, i) => (
           <span
@@ -60,8 +60,9 @@ export default function Marquee() {
     offset: ["start end", "end start"],
   });
 
-  // Subtle parallax tilt
-  const skewX = useTransform(scrollYProgress, [0, 1], [-3, 3]);
+  // Subtle parallax tilt dengan spring agar tidak kaku
+  const rawSkewX = useTransform(scrollYProgress, [0, 1], [-3, 3]);
+  const skewX = useSpring(rawSkewX, { stiffness: 60, damping: 20, restDelta: 0.001 });
 
   return (
     <section
@@ -77,7 +78,7 @@ export default function Marquee() {
         }}
       />
 
-      <motion.div style={{ skewX }} className="flex flex-col gap-6 relative z-10">
+      <motion.div style={{ skewX, willChange: "transform" }} className="flex flex-col gap-6 relative z-10">
         <MarqueeRow direction="left" speed={35} />
         <MarqueeRow direction="right" speed={45} />
       </motion.div>

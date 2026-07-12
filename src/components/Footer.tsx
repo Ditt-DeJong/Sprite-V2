@@ -40,6 +40,8 @@ const SocialIcon = ({ name, href }: { name: string; href: string }) => {
   );
 };
 
+const CURRENT_YEAR = 2025;
+
 export default function Footer() {
   const navLinks = [
     { label: "Navigation", items: ["Home", "About", "Find Us", "Contact"] },
@@ -67,6 +69,7 @@ export default function Footer() {
           className="flex shrink-0 gap-12 items-center"
           animate={{ x: ["0%", "-50%"] }}
           transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+          style={{ willChange: "transform" }}
         >
           {Array.from({ length: 12 }).map((_, i) => (
             <span key={i} className="font-sans text-[0.6rem] font-black italic tracking-[0.3em] uppercase text-brand-lime whitespace-nowrap">
@@ -126,7 +129,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-brand-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold tracking-wider text-brand-white/20">
-          <p>© {new Date().getFullYear()} The Coca-Cola Company. All rights reserved.</p>
+          <p>© {CURRENT_YEAR} The Coca-Cola Company. All rights reserved.</p>
           <div className="flex gap-6">
             <a href="#privacy" className="hover:text-brand-white/50 transition-colors duration-300">Privacy Policy</a>
             <a href="#terms" className="hover:text-brand-white/50 transition-colors duration-300">Terms of Use</a>

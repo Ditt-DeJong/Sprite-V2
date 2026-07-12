@@ -96,6 +96,7 @@ const CityTicker = ({ direction = "left" }: { direction?: "left" | "right" }) =>
         className="flex items-center shrink-0 gap-10 pr-10"
         animate={{ x: direction === "left" ? ["0%", "-50%"] : ["-50%", "0%"] }}
         transition={{ repeat: Infinity, duration: 28, ease: "linear" }}
+        style={{ willChange: "transform" }}
       >
         {[...row, ...row].map((city, i) => (
           <span
@@ -116,8 +117,14 @@ const cardVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.07, duration: 0.55, ease: [0.215, 0.61, 0.355, 1] as const },
+    transition: { delay: i * 0.07, duration: 0.6, ease: [0.215, 0.61, 0.355, 1] as const },
   }),
+};
+
+const hoverProps = {
+  y: -6,
+  scale: 1.02,
+  transition: { duration: 0.3, ease: [0.215, 0.61, 0.355, 1] as const },
 };
 
 export default function FindUs() {
@@ -184,8 +191,9 @@ export default function FindUs() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-60px" }}
-              whileHover={{ y: -6, scale: 1.02 }}
-              className="group border border-brand-white/5 rounded-3xl p-7 flex flex-col gap-4 bg-brand-white/[0.03] hover:bg-brand-white/[0.06] hover:border-brand-lime/20 transition-all duration-400 cursor-pointer"
+              whileHover={hoverProps}
+              className="group border border-brand-white/5 rounded-3xl p-7 flex flex-col gap-4 bg-brand-white/[0.03] hover:bg-brand-white/[0.06] hover:border-brand-lime/20 transition-colors duration-300 cursor-pointer"
+              style={{ willChange: "transform" }}
             >
               <div className="text-brand-lime group-hover:scale-110 transition-transform duration-300 origin-left">
                 {r.icon}

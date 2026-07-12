@@ -27,6 +27,7 @@ export default function CTA() {
 
     let bubbles: Bubble[] = [];
     let animationId: number;
+    let isVisible = true;
 
     const resizeCanvas = () => {
       if (!sectionRef.current) return;
@@ -35,7 +36,12 @@ export default function CTA() {
       canvas.height = rect.height;
     };
 
+    const handleVisibility = () => {
+      isVisible = document.visibilityState === "visible";
+    };
+
     window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("visibilitychange", handleVisibility);
     resizeCanvas();
 
     // Initialize some bubbles
@@ -59,27 +65,25 @@ export default function CTA() {
     initBubbles();
 
     const animate = () => {
+      animationId = requestAnimationFrame(animate);
+      if (!isVisible) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Draw and update bubbles
       bubbles.forEach((b) => {
-        // Update physics
         b.y -= b.speed;
         b.angle += b.wobbleSpeed;
         b.x += Math.sin(b.angle) * 0.3;
 
-        // Reset if bubble floats off the top
         if (b.y < -20) {
           b.y = canvas.height + 20;
           b.x = Math.random() * canvas.width;
           b.speed = 0.5 + Math.random() * 1.5;
         }
 
-        // Draw bubble
         ctx.save();
         ctx.globalAlpha = b.opacity;
 
-        // Subtle gradient for glowing glassmorphism effect
         const grad = ctx.createRadialGradient(
           b.x - b.radius * 0.3,
           b.y - b.radius * 0.3,
@@ -88,8 +92,8 @@ export default function CTA() {
           b.y,
           b.radius
         );
-        grad.addColorStop(0, "rgba(232, 248, 255, 0.9)"); // icy cyan-white
-        grad.addColorStop(0.4, "rgba(0, 204, 68, 0.1)");  // lime-green tint
+        grad.addColorStop(0, "rgba(232, 248, 255, 0.9)");
+        grad.addColorStop(0.4, "rgba(0, 204, 68, 0.1)");
         grad.addColorStop(1, "rgba(0, 204, 68, 0.35)");
 
         ctx.beginPath();
@@ -97,21 +101,19 @@ export default function CTA() {
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Stroke outline
         ctx.strokeStyle = "rgba(0, 204, 68, 0.45)";
         ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.restore();
       });
-
-      animationId = requestAnimationFrame(animate);
     };
 
     animate();
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", handleVisibility);
       cancelAnimationFrame(animationId);
     };
   }, []);
@@ -143,6 +145,7 @@ export default function CTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.215, 0.61, 0.355, 1] as const }}
+          style={{ willChange: "transform, opacity" }}
           className="font-sans font-black italic tracking-tighter text-4xl md:text-7xl lg:text-8xl text-brand-dark uppercase leading-none mb-12 select-none"
         >
           THE WORLD'S MOST<br />REFRESHING DECISION<span className="text-brand-lime">.</span>

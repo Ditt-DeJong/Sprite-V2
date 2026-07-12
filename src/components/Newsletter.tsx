@@ -28,16 +28,18 @@ export default function Newsletter() {
       className="relative w-full bg-brand-dark py-24 md:py-40 px-6 md:px-12 overflow-hidden z-20"
     >
       {/* Animated lime pulse ring */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{ willChange: "transform" }}>
         <motion.div
           animate={{ scale: [1, 1.8, 1], opacity: [0.08, 0, 0.08] }}
-          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", repeatDelay: 0 }}
           className="w-[600px] h-[600px] rounded-full border border-brand-lime"
+          style={{ willChange: "transform, opacity" }}
         />
         <motion.div
           animate={{ scale: [1, 1.5, 1], opacity: [0.05, 0, 0.05] }}
-          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", delay: 1 }}
+          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", delay: 1, repeatDelay: 0 }}
           className="absolute inset-0 rounded-full border border-brand-lime"
+          style={{ willChange: "transform, opacity" }}
         />
       </div>
 
@@ -58,6 +60,7 @@ export default function Newsletter() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1, duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
+          style={{ willChange: "transform, opacity" }}
           className="font-sans font-black italic tracking-tighter text-4xl md:text-7xl text-brand-white uppercase leading-none mb-5"
         >
           STAY COLD<span className="text-brand-lime">.</span>

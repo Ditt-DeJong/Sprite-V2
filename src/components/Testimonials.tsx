@@ -96,26 +96,33 @@ export default function Testimonials() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let animationId: number;
+    let isVisible = true;
 
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
-    
+
+    const handleVisibility = () => {
+      isVisible = document.visibilityState === "visible";
+    };
+
     window.addEventListener("resize", handleResize);
+    document.addEventListener("visibilitychange", handleVisibility);
     handleResize();
 
-    // Trigger initial burst
     triggerBurst(canvas.width, canvas.height);
 
     const updateAndDraw = () => {
+      animationId = requestAnimationFrame(updateAndDraw);
+      if (!isVisible) return;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Randomly spawn gentle ambient bubbles rising
       if (Math.random() < 0.1 && particlesRef.current.length < 80) {
         particlesRef.current.push({
           x: Math.random() * canvas.width,
@@ -133,50 +140,36 @@ export default function Testimonials() {
       }
 
       particlesRef.current = particlesRef.current.filter((p) => {
-        // Move
         p.x += p.vx;
         p.y += p.vy;
-        
-        // Slow down explosion particles (friction)
         if (p.decay > 0.005) {
           p.vx *= 0.96;
           p.vy *= 0.96;
         }
-
         p.rotation += p.rotationSpeed;
         p.alpha -= p.decay;
 
-        if (p.alpha <= 0 || p.x < -50 || p.x > canvas.width + 50 || p.y < -50) {
-          return false;
-        }
+        if (p.alpha <= 0 || p.x < -50 || p.x > canvas.width + 50 || p.y < -50) return false;
 
-        // Draw
         ctx.save();
         ctx.globalAlpha = p.alpha;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
-
         ctx.fillStyle = p.color;
 
         if (p.type === "segment") {
-          // Draw a stylized citrus wedge shape
           ctx.beginPath();
           ctx.arc(0, 0, p.radius, 0, Math.PI / 3);
           ctx.lineTo(0, 0);
           ctx.closePath();
           ctx.fill();
-
-          // Draw wedge border line
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 1;
           ctx.stroke();
         } else {
-          // Circle / Bubble
           ctx.beginPath();
           ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
           ctx.fill();
-
-          // Subtle bubble highlight
           ctx.fillStyle = "#ffffff";
           ctx.globalAlpha = p.alpha * 0.5;
           ctx.beginPath();
@@ -187,14 +180,13 @@ export default function Testimonials() {
         ctx.restore();
         return true;
       });
-
-      animationId = requestAnimationFrame(updateAndDraw);
     };
 
     updateAndDraw();
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
       cancelAnimationFrame(animationId);
     };
   }, []);

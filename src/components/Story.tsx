@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useInView } from "motion/react";
+import { motion, useScroll, useTransform, useInView, useSpring } from "motion/react";
 
 interface Milestone {
   year: string;
@@ -53,42 +53,40 @@ function MilestoneNode({ milestone, index }: { milestone: Milestone; index: numb
   const isInView = useInView(ref, { once: true, amount: 0.4 });
   const isEven = index % 2 === 0;
 
+  const contentBlock = (side: "left" | "right") => (
+    <motion.div
+      initial={{ opacity: 0, x: side === "left" ? -40 : 40 }}
+      animate={isInView ? { opacity: 1, x: 0 } : {}}
+      transition={{ duration: 0.75, ease: [0.215, 0.61, 0.355, 1] }}
+      style={{ willChange: "transform, opacity" }}
+      className={`max-w-xs ${side === "left" ? "text-right" : "text-left"}`}
+    >
+      <span className="font-sans text-[0.65rem] font-black tracking-[0.3em] uppercase text-brand-lime bg-brand-lime/10 px-3 py-1 rounded-full inline-block mb-3">
+        {milestone.tag}
+      </span>
+      <h3 className="font-sans font-black italic tracking-tighter text-xl md:text-2xl text-brand-dark uppercase leading-tight mb-2">
+        {milestone.title}
+      </h3>
+      <p className="font-sans text-xs md:text-sm font-semibold text-brand-dark/60 leading-relaxed">
+        {milestone.description}
+      </p>
+    </motion.div>
+  );
+
   return (
-    <div ref={ref} className="relative flex items-start gap-0 w-full">
-      {/* Left column */}
-      <div
-        className={`flex-1 flex ${isEven ? "justify-end pr-8 md:pr-16" : "justify-start pl-8 md:pl-16"} order-${isEven ? 1 : 3}`}
-      >
-        {isEven ? (
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.215, 0.61, 0.355, 1] }}
-            className="max-w-xs text-right"
-          >
-            <span className="font-sans text-[0.65rem] font-black tracking-[0.3em] uppercase text-brand-lime bg-brand-lime/10 px-3 py-1 rounded-full inline-block mb-3">
-              {milestone.tag}
-            </span>
-            <h3 className="font-sans font-black italic tracking-tighter text-xl md:text-2xl text-brand-dark uppercase leading-tight mb-2">
-              {milestone.title}
-            </h3>
-            <p className="font-sans text-xs md:text-sm font-semibold text-brand-dark/60 leading-relaxed">
-              {milestone.description}
-            </p>
-          </motion.div>
-        ) : (
-          // Empty on odd rows (left side)
-          <div />
-        )}
+    <div ref={ref} className="relative flex items-start w-full">
+      {/* Kolom kiri */}
+      <div className="flex-1 flex justify-end pr-8 md:pr-16">
+        {isEven ? contentBlock("left") : <div />}
       </div>
 
-      {/* Center: dot + vertical line */}
-      <div className="relative flex flex-col items-center order-2 z-10">
-        {/* Year badge */}
+      {/* Tengah: lingkaran tahun */}
+      <div className="relative flex flex-col items-center z-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.6 }}
           animate={isInView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1], delay: 0.1 }}
+          transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1], delay: 0.15 }}
+          style={{ willChange: "transform, opacity" }}
           className="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-brand-lime bg-brand-white shadow-[0_0_0_6px_rgba(0,204,68,0.1)] flex items-center justify-center"
         >
           <span className="font-sans font-black italic tracking-tighter text-base md:text-lg text-brand-lime leading-none">
@@ -97,30 +95,9 @@ function MilestoneNode({ milestone, index }: { milestone: Milestone; index: numb
         </motion.div>
       </div>
 
-      {/* Right column */}
-      <div
-        className={`flex-1 flex ${!isEven ? "justify-start pl-8 md:pl-16" : "justify-end pr-8 md:pr-16"} order-3`}
-      >
-        {!isEven ? (
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.215, 0.61, 0.355, 1] }}
-            className="max-w-xs text-left"
-          >
-            <span className="font-sans text-[0.65rem] font-black tracking-[0.3em] uppercase text-brand-lime bg-brand-lime/10 px-3 py-1 rounded-full inline-block mb-3">
-              {milestone.tag}
-            </span>
-            <h3 className="font-sans font-black italic tracking-tighter text-xl md:text-2xl text-brand-dark uppercase leading-tight mb-2">
-              {milestone.title}
-            </h3>
-            <p className="font-sans text-xs md:text-sm font-semibold text-brand-dark/60 leading-relaxed">
-              {milestone.description}
-            </p>
-          </motion.div>
-        ) : (
-          <div />
-        )}
+      {/* Kolom kanan */}
+      <div className="flex-1 flex justify-start pl-8 md:pl-16">
+        {!isEven ? contentBlock("right") : <div />}
       </div>
     </div>
   );
@@ -136,6 +113,7 @@ export default function Story() {
   });
 
   const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const smoothLineHeight = useSpring(lineHeight, { stiffness: 80, damping: 25, restDelta: 0.001 });
 
   return (
     <section
@@ -192,7 +170,7 @@ export default function Story() {
           >
             <motion.div
               className="w-full bg-brand-lime origin-top"
-              style={{ height: lineHeight }}
+              style={{ height: smoothLineHeight, willChange: "height" }}
             />
           </div>
 

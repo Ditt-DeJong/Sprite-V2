@@ -11,11 +11,12 @@ interface CharProps {
 }
 
 function Char({ children, progress, range, isPunctuation = false }: CharProps) {
-  const opacity = useTransform(progress, range, [0.15, 1]);
+  const opacity = useTransform(progress, range, [0.08, 1]);
+  const y = useTransform(progress, range, [8, 0]);
 
   return (
     <motion.span
-      style={{ opacity }}
+      style={{ opacity, y, willChange: "opacity, transform" }}
       className={`inline-block ${isPunctuation ? "text-brand-lime font-black" : ""}`}
     >
       {children}
@@ -27,9 +28,7 @@ export default function About() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    // Triggers reveal starting when the section enters the bottom of the viewport
-    // and finishing when the section reaches the center of the viewport
-    offset: ["start 0.85", "start 0.35"],
+    offset: ["start 0.9", "start 0.2"],
   });
 
   const text = "Sprite has been cutting through the noise since 1961. Not with stories. With taste.";

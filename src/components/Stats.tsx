@@ -14,13 +14,13 @@ interface StatItemProps {
 function StatItem({ to, suffix = "", prefix = "", label }: StatItemProps) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
 
   useEffect(() => {
     if (isInView) {
       const controls = animate(0, to, {
-        duration: 2.2,
-        ease: [0.16, 1, 0.3, 1] as const, // Custom easeOutExpo
+        duration: 2.5,
+        ease: [0.16, 1, 0.3, 1] as const,
         onUpdate: (value) => setCount(Math.floor(value)),
       });
       return () => controls.stop();
@@ -28,7 +28,7 @@ function StatItem({ to, suffix = "", prefix = "", label }: StatItemProps) {
   }, [to, isInView]);
 
   return (
-    <div ref={ref} className="flex flex-col items-center text-center">
+    <div ref={ref} className="flex flex-col items-center text-center" style={{ willChange: "contents" }}>
       <div className="font-sans font-black italic tracking-tighter text-6xl md:text-8xl text-brand-lime leading-none">
         {prefix}
         {count}

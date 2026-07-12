@@ -68,16 +68,16 @@ export default function Preloader({ progress, isLoading }: PreloaderProps) {
                 transition={{ type: "spring", stiffness: 40, damping: 15 }}
               />
 
-              {/* Rising CO2 bubbles in preloader */}
+              {/* Rising CO2 bubbles — posisi statis (deterministik) agar tidak hydration mismatch */}
               <svg x="0" y="0" width="100" height="300">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <circle
                     key={i}
-                    cx={15 + (i * 7.5) + Math.sin(i) * 5}
-                    cy={270 - (i * 20)}
+                    cx={20 + i * 5}
+                    cy={270 - i * 20}
                     r={1 + (i % 3)}
                     fill="#ffffff"
-                    opacity={progress > (i * 8) ? 0.6 : 0}
+                    opacity={progress > i * 8 ? 0.6 : 0}
                     className="animate-pulse"
                   />
                 ))}

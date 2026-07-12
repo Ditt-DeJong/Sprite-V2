@@ -19,7 +19,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
   });
 
   // Smooth spring for the progress bar
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
   // Transform functions for text overlays
   // Phase 1: 0% scroll (BORN TO REFRESH) -> Fades out around 18%
@@ -44,8 +44,11 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
+
+    let rafId: number | null = null;
+    let pendingFrame = 0;
 
     const renderFrame = (index: number) => {
       const img = images[index];
@@ -53,8 +56,8 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
 
       const canvasWidth = canvas.width;
       const canvasHeight = canvas.height;
-      const imgWidth = img.width;
-      const imgHeight = img.height;
+      const imgWidth = img.naturalWidth || img.width;
+      const imgHeight = img.naturalHeight || img.height;
 
       const imgRatio = imgWidth / imgHeight;
       const canvasRatio = canvasWidth / canvasHeight;
@@ -64,7 +67,6 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
       let offsetX = 0;
       let offsetY = 0;
 
-      // Cover scaling calculation (object-fit: cover emulation)
       if (imgRatio > canvasRatio) {
         drawWidth = canvasHeight * imgRatio;
         offsetX = (canvasWidth - drawWidth) / 2;
@@ -73,38 +75,40 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
         offsetY = (canvasHeight - drawHeight) / 2;
       }
 
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
       ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+    };
+
+    // Throttle draws to one per rAF tick
+    const scheduleRender = (index: number) => {
+      pendingFrame = index;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        renderFrame(pendingFrame);
+      });
     };
 
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       const currentVal = scrollYProgress.get();
-      const frameIdx = Math.min(
-        images.length - 1,
-        Math.floor(currentVal * images.length)
-      );
+      const frameIdx = Math.min(images.length - 1, Math.floor(currentVal * images.length));
       renderFrame(frameIdx);
     };
 
     window.addEventListener("resize", handleResize);
-    // Trigger initial size setting
     handleResize();
 
-    // Subscribe to scroll value changes for direct DOM rendering (bypassing React re-renders)
     const unsubscribe = scrollYProgress.on("change", (latest) => {
-      const frameIdx = Math.min(
-        images.length - 1,
-        Math.floor(latest * images.length)
-      );
+      const frameIdx = Math.min(images.length - 1, Math.floor(latest * images.length));
       setActiveFrame(frameIdx);
-      renderFrame(frameIdx);
+      scheduleRender(frameIdx);
     });
 
     return () => {
       window.removeEventListener("resize", handleResize);
       unsubscribe();
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [images, scrollYProgress]);
 
@@ -122,6 +126,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full block bg-brand-white pointer-events-none"
+          style={{ willChange: "contents" }}
         />
 
         {/* Text Overlays - using mix-blend-difference for Awwwards contrast on light/dark elements */}
@@ -129,7 +134,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
           
           {/* Overlay 1: 0% scroll (Centered) */}
           <motion.div
-            style={{ opacity: opacity1, y: y1 }}
+            style={{ opacity: opacity1, y: y1, willChange: "transform, opacity" }}
             className="flex flex-col items-center text-center relative z-10"
           >
             <h1 className="font-sans font-black italic tracking-tighter text-6xl md:text-9xl text-brand-dark leading-none uppercase drop-shadow-sm">
@@ -143,7 +148,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
 
           {/* Overlay 2: 30% scroll (Left Aligned) */}
           <motion.div
-            style={{ opacity: opacity2, y: y2 }}
+            style={{ opacity: opacity2, y: y2, willChange: "transform, opacity" }}
             className="absolute left-6 md:left-24 max-w-xl flex flex-col items-start border-l-4 border-brand-lime pl-6"
           >
             <h2 className="font-sans font-black italic tracking-tight text-5xl md:text-7xl text-brand-dark leading-none uppercase drop-shadow-sm">
@@ -156,7 +161,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
 
           {/* Overlay 3: 60% scroll (Right Aligned) */}
           <motion.div
-            style={{ opacity: opacity3, y: y3 }}
+            style={{ opacity: opacity3, y: y3, willChange: "transform, opacity" }}
             className="absolute right-6 md:right-24 max-w-xl flex flex-col items-end text-right border-r-4 border-brand-lime pr-6"
           >
             <h2 className="font-sans font-black italic tracking-tight text-5xl md:text-7xl text-brand-dark leading-none uppercase drop-shadow-sm">
@@ -169,7 +174,7 @@ export default function SequenceScroll({ images }: SequenceScrollProps) {
 
           {/* Overlay 4: 90% scroll (Centered CTA) */}
           <motion.div
-            style={{ opacity: opacity4, y: y4 }}
+            style={{ opacity: opacity4, y: y4, willChange: "transform, opacity" }}
             className="flex flex-col items-center text-center px-4"
           >
             <h2 className="font-sans font-black italic tracking-tighter text-5xl md:text-8xl text-brand-dark leading-none uppercase mb-8">
